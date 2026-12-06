@@ -28,17 +28,21 @@ def save_run_checkpoint(model, output_dir, file_name='model.pth'):
 
 
 def main():
-    # episodes 是游戏回合数，target-update-interval 是目标网络同步的优化更新间隔。
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--episodes', type=positive_int, default=100,
-                        help='number of completed games (default: 100)')
-    parser.add_argument('--max-seconds', type=positive_int,
-                        help='optional wall time budget for the training loop')
-    parser.add_argument('--target-update-interval', type=positive_int, default=1000,
-                        help='hard-sync target after this many optimizer steps (default: 1000)')
-    args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     source = root / 'snake-ai-pytorch-main'
+    sys.path.insert(0, str(source))
+    from training_config import EPISODE_COUNT, EPISODE_TARGET_UPDATE_INTERVAL
+
+    # episodes 是游戏回合数，target-update-interval 是目标网络同步的优化更新间隔。
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--episodes', type=positive_int, default=str(EPISODE_COUNT),
+                        help='number of completed games (default: %(default)s)')
+    parser.add_argument('--max-seconds', type=positive_int,
+                        help='optional wall time budget for the training loop')
+    parser.add_argument('--target-update-interval', type=positive_int,
+                        default=str(EPISODE_TARGET_UPDATE_INTERVAL),
+                        help='hard-sync target after this many optimizer steps (default: %(default)s)')
+    args = parser.parse_args()
     if not (source / 'agent.py').is_file():
         parser.error('missing snake-ai-pytorch-main/agent.py; see docs/04.原版运行与环境配置.md')
     output = root / 'runs' / ('upstream-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
@@ -50,7 +54,6 @@ def main():
     import pygame
 
     os.chdir(source)  # Upstream loads arial.ttf using a relative path.
-    sys.path.insert(0, str(source))
     import agent
     agent.TARGET_UPDATE_INTERVAL = args.target_update_interval
 

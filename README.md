@@ -38,10 +38,10 @@
 
 2026-11-18 用户确认：`main` 用于共享当前可运行成果，后续修改从 `main` 创建任务分支。已授权任务完成并检查后直接提交、推送任务分支，合并通过 PR 审阅或用户明确授权进行。视频、模型、日志与虚拟环境仍保留本地。
 
-按回合观察游戏可以继续使用以下入口。正式对照使用 [按环境步数训练与独立评估](docs/09.独立评估与消融实验.md)：
+在 [训练配置](snake-ai-pytorch-main/training_config.py) 修改回合数、环境步数或常用超参数。按回合观察游戏可直接运行：
 
 ```bash
-.venv/bin/python scripts/train_upstream.py --episodes 100
+.venv/bin/python scripts/train_upstream.py
 ```
 
-游戏窗口保留，曲线与每回合得分保存在启动时打印的 `runs/upstream-时间戳/` 目录。详见运行文档。
+游戏窗口保留，曲线与每回合得分保存在启动时打印的 `runs/upstream-时间戳/` 目录。对照实验使用 [按环境步数训练与独立评估](docs/09.独立评估与消融实验.md)。
