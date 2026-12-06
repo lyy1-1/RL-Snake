@@ -6,10 +6,10 @@ from game import SnakeGameAI, Direction, Point
 from model import Linear_QNet, QTrainer
 from helper import plot
 
-MAX_MEMORY = 100_000
-BATCH_SIZE = 1000
-LR = 0.001
-TARGET_UPDATE_INTERVAL = 1000  # Optimizer steps; provisional project default.
+from training_config import EPISODE_BATCH_SIZE as BATCH_SIZE
+from training_config import EPISODE_TARGET_UPDATE_INTERVAL as TARGET_UPDATE_INTERVAL
+from training_config import GAMMA, LEARNING_RATE as LR, REPLAY_CAPACITY as MAX_MEMORY
+
 
 def one_hot_action(index):
     return [int(move == index) for move in range(3)]
@@ -27,7 +27,7 @@ class Agent:
         self.n_games = 0
         self.epsilon = 0 # randomness
         # γ 是折扣因子，决定未来奖励在回报中的权重。
-        self.gamma = 0.9 # discount rate
+        self.gamma = GAMMA
         # 经验回放池：保存历史交互，容量满后丢弃最早经验。
         self.memory = deque(maxlen=MAX_MEMORY) # popleft()
         # 用神经网络近似 Q 值：11 项观察输入，输出直行、右转、左转的价值。

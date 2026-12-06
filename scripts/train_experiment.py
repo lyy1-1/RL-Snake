@@ -143,24 +143,28 @@ def train(args, output):
 
 
 def main():
+    import training_config as config
+
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--steps', type=positive_int, required=True, help='total environment steps')
-    parser.add_argument('--seed', type=int, default=1)
-    parser.add_argument('--batch-size', type=positive_int, default=32)
-    parser.add_argument('--warmup-steps', type=int, default=256)
-    parser.add_argument('--epsilon-decay-steps', type=positive_int, default=10000)
-    parser.add_argument('--target-update-interval', type=positive_int, default=100,
-                        help='target sync interval measured in optimizer updates')
+    parser.add_argument('--steps', type=positive_int, default=str(config.EXPERIMENT_STEPS),
+                        help='total environment steps (default: %(default)s)')
+    parser.add_argument('--seed', type=int, default=str(config.EXPERIMENT_SEED))
+    parser.add_argument('--batch-size', type=positive_int, default=str(config.EXPERIMENT_BATCH_SIZE))
+    parser.add_argument('--warmup-steps', type=int, default=str(config.EXPERIMENT_WARMUP_STEPS))
+    parser.add_argument('--epsilon-decay-steps', type=positive_int,
+                        default=str(config.EXPERIMENT_EPSILON_DECAY_STEPS))
+    parser.add_argument('--target-update-interval', type=positive_int,
+                        default=str(config.EXPERIMENT_TARGET_UPDATE_INTERVAL),
+                        help='target sync interval measured in optimizer updates (default: %(default)s)')
     parser.add_argument('--no-target-network', action='store_true')
     parser.add_argument('--no-replay', action='store_true')
     args = parser.parse_args()
-    from agent import MAX_MEMORY
     if not 0 <= args.seed < 2**32:
         parser.error('--seed must be in [0, 2**32)')
     if args.warmup_steps < 0 or args.steps < args.warmup_steps + args.batch_size:
         parser.error('warmup must be nonnegative and the budget must include at least one update')
-    if args.batch_size > MAX_MEMORY:
-        parser.error(f'--batch-size cannot exceed {MAX_MEMORY}')
+    if args.batch_size > config.REPLAY_CAPACITY:
+        parser.error(f'--batch-size cannot exceed {config.REPLAY_CAPACITY}')
     output = ROOT / 'runs' / datetime.now().strftime('experiment-%Y%m%d-%H%M%S-%f')
     output.mkdir(parents=True)
     print(f'Experiment outputs: {output}', flush=True)
